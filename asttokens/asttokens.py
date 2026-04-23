@@ -64,11 +64,7 @@ class ASTTextBase(metaclass=abc.ABCMeta):
 
     See ``get_text_positions()`` for details on the ``padded`` argument.
     """
-    start, end = self.get_text_positions(node, padded)
-    return (
-      self._line_numbers.line_to_offset(*start),
-      self._line_numbers.line_to_offset(*end),
-    )
+    pass
 
   def get_text(self, node, padded=True):
     # type: (AstNode, bool) -> str
@@ -78,8 +74,7 @@ class ASTTextBase(metaclass=abc.ABCMeta):
 
     See ``get_text_positions()`` for details on the ``padded`` argument.
     """
-    start, end = self.get_text_range(node, padded)
-    return self._text[start: end]
+    pass
 
 
 class ASTTokens(ASTTextBase):
@@ -127,44 +122,38 @@ class ASTTokens(ASTTextBase):
     ``.last_token`` attributes. This is done automatically in the constructor when ``parse`` or
     ``tree`` arguments are set, but may be used manually with a separate AST or Astroid tree.
     """
-    # The hard work of this class is done by MarkTokens
-    from .mark_tokens import MarkTokens  # to avoid import loops
-    MarkTokens(self).visit_tree(root_node)
+    pass
 
   def _translate_tokens(self, original_tokens):
     # type: (Iterable[TokenInfo]) -> Iterator[Token]
     """
     Translates the given standard library tokens into our own representation.
     """
-    for index, tok in enumerate(patched_generate_tokens(original_tokens)):
-      tok_type, tok_str, start, end, line = tok
-      yield Token(tok_type, tok_str, start, end, line, index,
-                  self._line_numbers.line_to_offset(start[0], start[1]),
-                  self._line_numbers.line_to_offset(end[0], end[1]))
+    pass
 
   @property
   def text(self):
     # type: () -> str
     """The source code passed into the constructor."""
-    return self._text
+    pass
 
   @property
   def tokens(self):
     # type: () -> List[Token]
     """The list of tokens corresponding to the source code from the constructor."""
-    return self._tokens
+    pass
 
   @property
   def tree(self):
     # type: () -> Optional[Module]
     """The root of the AST tree passed into the constructor or parsed from the source code."""
-    return self._tree
+    pass
 
   @property
   def filename(self):
     # type: () -> str
     """The filename that was parsed"""
-    return self._filename
+    pass
 
   def get_token_from_offset(self, offset):
     # type: (int) -> Token
@@ -172,7 +161,7 @@ class ASTTokens(ASTTextBase):
     Returns the token containing the given character offset (0-based position in source text),
     or the preceeding token if the position is between tokens.
     """
-    return self._tokens[bisect.bisect(self._token_offsets, offset) - 1]
+    pass
 
   def get_token(self, lineno, col_offset):
     # type: (int, int) -> Token
@@ -180,17 +169,14 @@ class ASTTokens(ASTTextBase):
     Returns the token containing the given (lineno, col_offset) position, or the preceeding token
     if the position is between tokens.
     """
-    # TODO: add test for multibyte unicode. We need to translate offsets from ast module (which
-    # are in utf8) to offsets into the unicode text. tokenize module seems to use unicode offsets
-    # but isn't explicit.
-    return self.get_token_from_offset(self._line_numbers.line_to_offset(lineno, col_offset))
+    pass
 
   def get_token_from_utf8(self, lineno, col_offset):
     # type: (int, int) -> Token
     """
     Same as get_token(), but interprets col_offset as a UTF8 offset, which is what `ast` uses.
     """
-    return self.get_token(lineno, self._line_numbers.from_utf8_col(lineno, col_offset))
+    pass
 
   def next_token(self, tok, include_extra=False):
     # type: (Token, bool) -> Token
@@ -198,11 +184,7 @@ class ASTTokens(ASTTextBase):
     Returns the next token after the given one. If include_extra is True, includes non-coding
     tokens from the tokenize module, such as NL and COMMENT.
     """
-    i = tok.index + 1
-    if not include_extra:
-      while is_non_coding_token(self._tokens[i].type):
-        i += 1
-    return self._tokens[i]
+    pass
 
   def prev_token(self, tok, include_extra=False):
     # type: (Token, bool) -> Token
@@ -210,11 +192,7 @@ class ASTTokens(ASTTextBase):
     Returns the previous token before the given one. If include_extra is True, includes non-coding
     tokens from the tokenize module, such as NL and COMMENT.
     """
-    i = tok.index - 1
-    if not include_extra:
-      while is_non_coding_token(self._tokens[i].type):
-        i -= 1
-    return self._tokens[i]
+    pass
 
   def find_token(self, start_token, tok_type, tok_str=None, reverse=False):
     # type: (Token, int, Optional[str], bool) -> Token
@@ -223,11 +201,7 @@ class ASTTokens(ASTTextBase):
     token string. Searches backwards if reverse is True. Returns ENDMARKER token if not found (you
     can check it with `token.ISEOF(t.type)`).
     """
-    t = start_token
-    advance = self.prev_token if reverse else self.next_token
-    while not match_token(t, tok_type, tok_str) and not token.ISEOF(t.type):
-      t = advance(t, include_extra=True)
-    return t
+    pass
 
   def token_range(self,
                   first_token,  # type: Token
@@ -239,9 +213,7 @@ class ASTTokens(ASTTextBase):
     Yields all tokens in order from first_token through and including last_token. If
     include_extra is True, includes non-coding tokens such as tokenize.NL and .COMMENT.
     """
-    for i in range(first_token.index, last_token.index + 1):
-      if include_extra or not is_non_coding_token(self._tokens[i].type):
-        yield self._tokens[i]
+    pass
 
   def get_tokens(self, node, include_extra=False):
     # type: (AstNode, bool) -> Iterator[Token]
@@ -249,7 +221,7 @@ class ASTTokens(ASTTextBase):
     Yields all tokens making up the given node. If include_extra is True, includes non-coding
     tokens such as tokenize.NL and .COMMENT.
     """
-    return self.token_range(node.first_token, node.last_token, include_extra=include_extra)
+    pass
 
   def get_text_positions(self, node, padded):
     # type: (AstNode, bool) -> Tuple[Tuple[int, int], Tuple[int, int]]
@@ -262,16 +234,7 @@ class ASTTokens(ASTTextBase):
     This means that if ``padded`` is True, the start position will be adjusted to include
     leading whitespace if ``node`` is a multiline statement.
     """
-    if not hasattr(node, 'first_token'):
-      return (1, 0), (1, 0)
-
-    start = node.first_token.start
-    end = node.last_token.end
-    if padded and any(match_token(t, token.NEWLINE) for t in self.get_tokens(node)):
-      # Set col_offset to 0 to include leading indentation for multiline statements.
-      start = (start[0], 0)
-
-    return start, end
+    pass
 
 
 class ASTText(ASTTextBase):
@@ -300,10 +263,7 @@ class ASTText(ASTTextBase):
   @property
   def tree(self):
     # type: () -> Module
-    if self._tree is None:
-      self._tree = ast.parse(self._text, self._filename)
-      annotate_fstring_nodes(self._tree)
-    return self._tree
+    pass
 
   @property
   def asttokens(self):
@@ -321,66 +281,7 @@ class ASTText(ASTTextBase):
     """
     Version of ``get_text_positions()`` that doesn't use tokens.
     """
-    if is_module(node):
-      # Modules don't have position info, so just return the range of the whole text.
-      # The token-using method does something different, but its behavior seems weird and inconsistent.
-      # For example, in a file with only comments, it only returns the first line.
-      # It's hard to imagine a case when this matters.
-      return (1, 0), self._line_numbers.offset_to_line(len(self._text))
-
-    if getattr(node, 'lineno', None) is None:
-      return (1, 0), (1, 0)
-
-    assert node  # tell mypy that node is not None, which we allowed up to here for compatibility
-
-    decorators = getattr(node, 'decorator_list', [])
-    if not decorators:
-      # Astroid uses node.decorators.nodes instead of node.decorator_list.
-      decorators_node = getattr(node, 'decorators', None)
-      decorators = getattr(decorators_node, 'nodes', [])
-    if decorators:
-      # Function/Class definition nodes are marked by AST as starting at def/class,
-      # not the first decorator. This doesn't match the token-using behavior,
-      # or inspect.getsource(), and just seems weird.
-      start_node = decorators[0]
-    else:
-      start_node = node
-
-    start_lineno = start_node.lineno
-    end_node = last_stmt(node)
-
-    # Include leading indentation for multiline statements.
-    # This doesn't mean simple statements that happen to be on multiple lines,
-    # but compound statements where inner indentation matters.
-    # So we don't just compare node.lineno and node.end_lineno,
-    # we check for a contained statement starting on a different line.
-    if padded and (
-        start_lineno != end_node.lineno
-        or (
-            # Astroid docstrings aren't treated as separate statements.
-            # So to handle function/class definitions with a docstring but no other body,
-            # we just check that the node is a statement with a docstring
-            # and spanning multiple lines in the simple, literal sense.
-            start_lineno != node.end_lineno
-            and getattr(node, "doc_node", None)
-            and is_stmt(node)
-        )
-    ):
-      start_col_offset = 0
-    else:
-      start_col_offset = self._line_numbers.from_utf8_col(start_lineno, start_node.col_offset)
-
-    start = (start_lineno, start_col_offset)
-
-    # To match the token-using behaviour, we exclude trailing semicolons and comments.
-    # This means that for blocks containing multiple statements, we have to use the last one
-    # instead of the actual node for end_lineno and end_col_offset.
-    end_lineno = cast(int, end_node.end_lineno)
-    end_col_offset = cast(int, end_node.end_col_offset)
-    end_col_offset = self._line_numbers.from_utf8_col(end_lineno, end_col_offset)
-    end = (end_lineno, end_col_offset)
-
-    return start, end
+    pass
 
   def get_text_positions(self, node, padded):
     # type: (AstNode, bool) -> Tuple[Tuple[int, int], Tuple[int, int]]
@@ -393,14 +294,7 @@ class ASTText(ASTTextBase):
     This means that if ``padded`` is True, the start position will be adjusted to include
     leading whitespace if ``node`` is a multiline statement.
     """
-    if getattr(node, "_broken_positions", None):
-      # This node was marked in util.annotate_fstring_nodes as having untrustworthy lineno/col_offset.
-      return (1, 0), (1, 0)
-
-    if supports_tokenless(node):
-      return self._get_text_positions_tokenless(node, padded)
-
-    return self.asttokens.get_text_positions(node, padded)
+    pass
 
 
 # Node types that _get_text_positions_tokenless doesn't support.

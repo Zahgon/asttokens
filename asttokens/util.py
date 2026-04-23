@@ -57,8 +57,7 @@ if TYPE_CHECKING:  # pragma: no cover
 def token_repr(tok_type, string):
   # type: (int, Optional[str]) -> str
   """Returns a human-friendly representation of a token with the given type and string."""
-  # repr() prefixes unicode with 'u' on Python2 but not Python3; strip it out for consistency.
-  return '%s:%s' % (token.tok_name[tok_type], repr(string).lstrip('u'))
+  pass
 
 
 class Token(collections.namedtuple('Token', 'type string start end line index startpos endpos')):
@@ -92,10 +91,7 @@ def expect_token(token, tok_type, tok_str=None):
   Verifies that the given token is of the expected type. If tok_str is given, the token string
   is verified too. If the token doesn't match, raises an informative ValueError.
   """
-  if not match_token(token, tok_type, tok_str):
-    raise ValueError("Expected token %s, got %s on line %s col %s" % (
-      token_repr(tok_type, tok_str), str(token),
-      token.start[0], token.start[1] + 1))
+  pass
 
 
 def is_non_coding_token(token_type):
@@ -129,10 +125,7 @@ def iter_children_func(node):
 
 def iter_children_astroid(node, include_joined_str=False):
   # type: (NodeNG, bool) -> Union[Iterator, List]
-  if not include_joined_str and is_joined_str(node):
-    return []
-
-  return node.get_children()
+  pass
 
 
 SINGLETONS = {c for n, c in ast.__dict__.items() if isinstance(c, type) and
@@ -141,24 +134,7 @@ SINGLETONS = {c for n, c in ast.__dict__.items() if isinstance(c, type) and
 
 def iter_children_ast(node, include_joined_str=False):
   # type: (AST, bool) -> Iterator[Union[AST, expr]]
-  if not include_joined_str and is_joined_str(node):
-    return
-
-  if isinstance(node, ast.Dict):
-    # override the iteration order: instead of <all keys>, <all values>,
-    # yield keys and values in source order (key1, value1, key2, value2, ...)
-    for (key, value) in zip(node.keys, node.values):
-      if key is not None:
-        yield key
-      yield value
-    return
-
-  for child in ast.iter_child_nodes(node):
-    # Skip singleton children; they don't reflect particular positions in the code and break the
-    # assumptions about the tree consisting of distinct nodes. Note that collecting classes
-    # beforehand and checking them in a set is faster than using isinstance each time.
-    if child.__class__ not in SINGLETONS:
-      yield child
+  pass
 
 
 stmt_class_names = {n for n, c in ast.__dict__.items()
@@ -172,7 +148,7 @@ expr_class_names = ({n for n, c in ast.__dict__.items()
 def is_expr(node):
   # type: (AstNode) -> bool
   """Returns whether node is an expression node."""
-  return node.__class__.__name__ in expr_class_names
+  pass
 
 def is_stmt(node):
   # type: (AstNode) -> bool
@@ -187,9 +163,7 @@ def is_module(node):
 def is_joined_str(node):
   # type: (AstNode) -> bool
   """Returns whether node is a JoinedStr node, used to represent f-strings."""
-  # At the moment, nodes below JoinedStr have wrong line/col info, and trying to process them only
-  # leads to errors.
-  return node.__class__.__name__ == 'JoinedStr'
+  pass
 
 
 def is_expr_stmt(node):
@@ -222,30 +196,18 @@ def is_ellipsis(node):
 def is_starred(node):
   # type: (AstNode) -> bool
   """Returns whether node is a starred expression node."""
-  return node.__class__.__name__ == 'Starred'
+  pass
 
 
 def is_slice(node):
   # type: (AstNode) -> bool
   """Returns whether node represents a slice, e.g. `1:2` in `x[1:2]`"""
-  # Before 3.9, a tuple containing a slice is an ExtSlice,
-  # but this was removed in https://bugs.python.org/issue34822
-  return (
-      node.__class__.__name__ in ('Slice', 'ExtSlice')
-      or (
-          node.__class__.__name__ == 'Tuple'
-          and any(map(is_slice, cast(ast.Tuple, node).elts))
-      )
-  )
+  pass
 
 
 def is_empty_astroid_slice(node):
   # type: (AstNode) -> bool
-  return (
-      node.__class__.__name__ == "Slice"
-      and not isinstance(node, ast.AST)
-      and node.lower is node.upper is node.step is None
-  )
+  pass
 
 
 # Sentinel value used by visit_tree().
@@ -269,29 +231,7 @@ def visit_tree(node, previsit, postvisit):
 
   For the initial node, ``par_value`` is None. ``postvisit`` may be None.
   """
-  if not postvisit:
-    postvisit = lambda node, pvalue, value: None
-
-  iter_children = iter_children_func(node)
-  done = set()
-  ret = None
-  stack = [(node, None, _PREVISIT)] # type: List[Tuple[AstNode, Optional[Token], Union[Optional[Token], object]]]
-  while stack:
-    current, par_value, value = stack.pop()
-    if value is _PREVISIT:
-      assert current not in done    # protect againt infinite loop in case of a bad tree.
-      done.add(current)
-
-      pvalue, post_value = previsit(current, par_value)
-      stack.append((current, par_value, post_value))
-
-      # Insert all children in reverse order (so that first child ends up on top of the stack).
-      ins = len(stack)
-      for n in iter_children(current):
-        stack.insert(ins, (n, pvalue, _PREVISIT))
-    else:
-      ret = postvisit(current, par_value, cast(Optional[Token], value))
-  return ret
+  pass
 
 
 def walk(node, include_joined_str=False):
@@ -333,14 +273,7 @@ def replace(text, replacements):
   For example, ``replace("this is a test", [(0, 4, "X"), (8, 9, "THE")])`` produces
   ``"X is THE test"``.
   """
-  p = 0
-  parts = []
-  for (start, end, new_text) in sorted(replacements):
-    parts.append(text[p:start])
-    parts.append(new_text)
-    p = end
-  parts.append(text[p:])
-  return ''.join(parts)
+  pass
 
 
 class NodeMethods:
@@ -357,12 +290,7 @@ class NodeMethods:
     Using the lowercase name of the class as node_type, returns `obj.visit_{node_type}`,
     or `obj.visit_default` if the type-specific method is not found.
     """
-    method = self._cache.get(cls)
-    if not method:
-      name = "visit_" + cls.__name__.lower()
-      method = getattr(obj, name, obj.visit_default)
-      self._cache[cls] = method
-    return method
+    pass
 
 
 def patched_generate_tokens(original_tokens):
